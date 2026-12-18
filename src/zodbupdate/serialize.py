@@ -76,27 +76,16 @@ class BrokenModuleFinder:
     """This broken module finder works with create_broken_module_for.
     """
 
-    def load_module(self, fullname):
-        module = known_broken_modules[fullname]
-        if fullname not in sys.modules:
-            sys.modules[fullname] = module
-        module.__loader__ = self
-        return module
-
-    def find_module(self, fullname, path=None):
-        if fullname in known_broken_modules:
-            return self
-        return None
-
     def find_spec(self, fullname, path=None, target=None):
-        # Python 3.12+ requires to implement this method, it no longer does
-        # the fallback on its own.
-        # See
-        # https://docs.python.org/3/library/importlib.html#importlib.abc.MetaPathFinder.find_spec
-        loader = self.find_module(fullname, path)
-        if loader is None:
+        if fullname not in known_broken_modules:
             return None
         return importlib.util.spec_from_loader(fullname, self)
+
+    def create_module(self, spec):
+        return known_broken_modules[spec.name]
+
+    def exec_module(self, module):
+        pass
 
 
 sys.meta_path.append(BrokenModuleFinder())

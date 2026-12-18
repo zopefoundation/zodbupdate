@@ -769,6 +769,7 @@ class RelStorageHFMixin:
             %import relstorage
             <relstorage>
                 keep-history {keep_history}
+                cache-local-mb 0
                 blob-dir {blobdir}
                 <sqlite3>
                    data-dir {datadir}
